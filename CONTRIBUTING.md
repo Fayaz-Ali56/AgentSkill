@@ -14,7 +14,7 @@ Thanks for your interest. This project moves fast and small PRs get merged fast.
 ## Dev setup
 
 ```bash
-git clone .git
+git clone https://github.com/Fayaz-Ali56/AgentSkill.git
 cd agentskill
 pip install -e .
 python -m pytest
