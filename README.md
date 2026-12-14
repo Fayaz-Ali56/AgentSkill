@@ -12,7 +12,7 @@
 
 </div>
 
-<img width="646" height="368" alt="Testing" src="https://github.com/user-attachments/assets/db89864c-896a-492f-b1da-f73487b57ade" />
+<img width="900" height="450" alt="Testing" src="https://github.com/user-attachments/assets/db89864c-896a-492f-b1da-f73487b57ade" />
 
 
 ## The problem
