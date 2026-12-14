@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: pip install -e . pytest
+      - name: Unit tests
+        run: python -m pytest
+      - name: Validate + test every example skill
+        run: |
+          set -e
+          for skill in examples/*/; do
+            echo "::group::$skill"
+            agentskill validate "$skill"
+            agentskill test "$skill"
+            echo "::endgroup::"
+          done
+      - name: Smoke test the CLI
+        run: |
+          agentskill run examples/repo-auditor examples/repo-auditor/tests/fixture_repo || true
+          agentskill package examples/repo-auditor -o /tmp

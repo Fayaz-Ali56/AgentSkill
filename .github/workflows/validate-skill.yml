@@ -1,0 +1,35 @@
+name: Validate skill PRs
+
+on:
+  pull_request:
+    paths:
+      - "examples/**"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -e .
+      - name: Validate and test skills
+        run: |
+          set -e
+          for skill in examples/*/; do
+            agentskill validate "$skill"
+            agentskill test "$skill"
+          done
+      - name: Comment on PR
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: "A skill in this PR failed validation. Run `agentskill validate <skill>` and `agentskill test <skill>` locally."
+            })

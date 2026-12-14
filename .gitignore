@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.askill/
+.env
+.venv/
+.pytest_cache/
+# test fixture that MUST be committed (simulates a leaked secret)
+!examples/repo-auditor/tests/fixture_repo/.env
