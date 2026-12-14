@@ -6,13 +6,14 @@
 
 `pip install agentskill` → create, validate, test, run, package, publish and share agent skills.
 
-[![CI](/actions/workflows/ci.yml/badge.svg)](/actions/workflows/ci.yml)
+[![CI](https://github.com/Fayaz-Ali56/AgentSkill/actions/workflows/ci.yml/badge.svg)](https://github.com/Fayaz-Ali56/AgentSkill/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
 </div>
 
-![Demo](demo.gif)
+<img width="646" height="368" alt="Testing" src="https://github.com/user-attachments/assets/db89864c-896a-492f-b1da-f73487b57ade" />
+
 
 ## The problem
 
