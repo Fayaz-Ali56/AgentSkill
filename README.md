@@ -6,7 +6,7 @@
 
 `pip install agentskill` → create, validate, test, run, package, publish and share agent skills.
 
-[![CI](https://github.com/YOUR_USERNAME/agentskill/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR_USERNAME/agentskill/actions/workflows/ci.yml)
+[![CI](https://github.com/Fayaz-Ali56/AgentSkill/actions/workflows/ci.yml/badge.svg)](https://github.com/Fayaz-Ali56/AgentSkill/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
@@ -149,7 +149,7 @@ See [ROADMAP.md](ROADMAP.md) and [docs/SPEC.md](docs/SPEC.md).
 ## Contributing
 
 We are actively looking for maintainers. The fastest way to get commit access:
-pick an issue labeled [`good first issue`](https://github.com/YOUR_USERNAME/agentskill/labels/good%20first%20issue), open a PR with tests, and you are basically in.
+pick an issue labeled [`good first issue`](https://github.com/Fayaz-Ali56/AgentSkill/labels/good%20first%20issue), open a PR with tests, and you are basically in.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
 
