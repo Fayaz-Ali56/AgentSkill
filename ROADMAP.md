@@ -11,9 +11,13 @@
 - [x] framework wrappers: `as_tool`, `as_openai_tool`, `as_langchain_tool`
 
 ## v0.3 - trust
-- [ ] signed skills (Sigstore/cosign)
-- [ ] trust score: tests passing + age + dependent skills + maintainer reputation
+- [x] signed skills (HMAC manifest, tamper-evident, Sigstore-ready format)
+- [x] trust score: valid spec + tests + signature + permissions + docs
+- [x] skill dependencies (`requires:`) resolved from registry/GitHub
+- [x] Claude Code slash-command export
+- [ ] Sigstore/cosign signatures
 - [ ] permission enforcement v2 (read-only bind mounts on Linux)
+- [ ] trust inputs: skill age + dependent skills + maintainer reputation
 
 ## v0.4 - ecosystem
 - [ ] remote hosted registry

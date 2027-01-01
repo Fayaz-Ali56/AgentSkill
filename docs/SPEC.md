@@ -12,6 +12,7 @@ A skill is a directory containing a `SKILL.md` file and an executable entry poin
 | `entry` | yes | executable file relative to the skill dir |
 | `permissions` | no | list of `resource:level` strings |
 | `tags` | no | list of strings for search/categorization |
+| `requires` | no | list of dependencies, e.g. `sql-optimizer>=0.1.0` |
 
 ## Permissions
 
@@ -58,3 +59,40 @@ A registry is just a directory (or git repo) containing an `index.json`:
 
 `agentskill publish` copies the `.askill.zip` into the registry and updates the
 index. `agentskill search` queries the index locally - no server required.
+
+## Signatures (SKILL.sig)
+
+`agentskill sign <path>` writes `SKILL.sig` next to `SKILL.md`:
+
+```json
+{
+  "manifest": {"format": "agentskill-manifest/1", "name": "...", "version": "...", "files": {"skill.py": "sha256..."}},
+  "hmac": "<hex>"
+}
+```
+
+`agentskill verify <path>` checks that every file still matches its recorded
+hash (tamper evidence) and, when a key is available, that the HMAC is valid.
+Exit code 1 means invalid or missing signature. The manifest format is
+versioned (`agentskill-manifest/1`) so Sigstore/cosign can replace the HMAC
+scheme without changing verification semantics.
+
+## Trust score
+
+`agentskill trust <path>` prints a transparent 0-100 score with reasons:
+
+| Signal | Points |
+|---|---|
+| valid spec | +30 |
+| passing test cases | +10 each, max +30 |
+| signed and unmodified | +20 |
+| conservative permissions (read-only, no network) | +10 |
+| documented behavior (>200 chars of agent instructions) | +10 |
+
+## Dependencies
+
+`requires: [sql-optimizer>=0.1.0]` declares dependencies. On install,
+AgentSkill resolves them from the registry passed via `--registry`, then from
+GitHub (`user/repo` shorthand), and errors clearly if a dependency is
+missing. Version specifiers (`>=`, `==`) are parsed but only the name is
+currently enforced.
