@@ -35,6 +35,7 @@ class Skill:
     entry: str
     permissions: list = field(default_factory=list)
     tags: list = field(default_factory=list)
+    requires: list = field(default_factory=list)
     body: str = ""
     path: Path | None = None
 
@@ -59,6 +60,7 @@ def load_skill(skill_dir) -> Skill:
         entry=fm.get("entry"),
         permissions=fm.get("permissions") or [],
         tags=fm.get("tags") or [],
+        requires=fm.get("requires") or [],
         body=body,
         path=skill_dir,
     )
@@ -183,13 +185,44 @@ def _install_from_github(repo: str):
         raise SkillError("no " + SKILL_FILE + " found in " + repo)
 
 
-def install_skill(source: str):
+def _resolve_deps(skill, registry, depth):
+    if depth > 8:
+        raise SkillError("dependency chain too deep (cycle?) at '" + skill.name + "'")
+    for dep in skill.requires or []:
+        name = re.split(r"[<>=]", str(dep))[0].strip()
+        if (INSTALL_DIR / name).exists():
+            continue
+        dep_skill = None
+        if registry is not None:
+            from .registry import install_from_registry
+
+            try:
+                dep_skill = install_from_registry(name, registry)
+            except SkillError:
+                dep_skill = None
+        if dep_skill is None:
+            try:
+                dep_skill = install_skill(name, registry=registry, _depth=depth + 1)
+            except SkillError:
+                dep_skill = None
+        if dep_skill is None:
+            raise SkillError(
+                "missing dependency '" + name + "' for skill '" + skill.name
+                + "' (tried registry and GitHub)"
+            )
+
+
+def install_skill(source: str, registry=None, _depth: int = 0):
     INSTALL_DIR.mkdir(parents=True, exist_ok=True)
     src = Path(source).expanduser()
     if src.is_dir():
-        return _install_from_dir(src)
+        skill = _install_from_dir(src)
+        _resolve_deps(skill, registry, _depth)
+        return skill
     if re.match(r"^[\w.-]+/[\w.-]+$", source):
-        return _install_from_github(source)
+        skill = _install_from_github(source)
+        _resolve_deps(skill, registry, _depth)
+        return skill
     raise SkillError("cannot install from " + repr(source) + " (use a local path or user/repo)")
 
 

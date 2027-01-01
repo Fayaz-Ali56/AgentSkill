@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
+import pathlib
+import textwrap
 
 from . import __version__
 from .core import (
@@ -68,7 +71,7 @@ def _cmd_package(args):
 
 
 def _cmd_install(args):
-    skill = install_skill(args.source)
+    skill = install_skill(args.source, registry=args.registry)
     print("Installed " + skill.name + " " + skill.version)
     print("Run it: agentskill run ~/.agentskill/skills/" + skill.name + ' "your input"')
     return 0
@@ -76,11 +79,92 @@ def _cmd_install(args):
 
 def _cmd_list(args):
     skills = list_installed()
+    if getattr(args, "json", False):
+        print(json.dumps([{ "name": s.name, "version": s.version, "description": s.description } for s in skills], indent=2))
+        return 0
     if not skills:
         print("No skills installed. Try: agentskill install ./examples/repo-auditor")
         return 0
     for s in skills:
         print(s.name.ljust(20) + s.version.ljust(10) + s.description)
+    return 0
+
+
+def _cmd_keygen(args):
+    from .trust import load_or_create_key
+
+    key = load_or_create_key()
+    print("Signing key ready: " + str(pathlib.Path.home() / ".agentskill" / "signing.key") + " (" + str(len(key) * 8) + " bits)")
+    return 0
+
+
+def _cmd_sign(args):
+    from .trust import sign_skill
+
+    skill = load_skill(args.path)
+    problems = validate_skill(skill)
+    if problems:
+        for p in problems:
+            print("FAIL " + p)
+        return 1
+    out = sign_skill(skill)
+    print("Signed " + skill.name + " -> " + str(out))
+    return 0
+
+
+def _cmd_verify(args):
+    from .trust import verify_skill
+
+    skill = load_skill(args.path)
+    problems = verify_skill(skill)
+    if getattr(args, "json", False):
+        print(json.dumps({"skill": skill.name, "valid": not problems, "problems": problems}, indent=2))
+    elif not problems:
+        print("OK " + skill.name + " signature valid, all files match")
+    else:
+        for p in problems:
+            print("FAIL " + p)
+    return 1 if problems else 0
+
+
+def _cmd_trust(args):
+    from .trust import trust_score
+
+    skill = load_skill(args.path)
+    score, reasons = trust_score(skill)
+    print(skill.name + " " + skill.version + " - trust score: " + str(score) + "/100")
+    for r in reasons:
+        print("  " + r)
+    return 0
+
+
+def _cmd_export(args):
+    skill = load_skill(args.path)
+    problems = validate_skill(skill)
+    if problems:
+        for p in problems:
+            print("FAIL " + p)
+        return 1
+    out_dir = pathlib.Path(args.out or ".")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    if args.format == "claude":
+        target = out_dir / (skill.name + ".md")
+        perms = ", ".join(skill.permissions) or "none declared"
+        target.write_text(textwrap.dedent(
+            "---\n"
+            "name: " + skill.name + "\n"
+            "description: " + skill.description + "\n"
+            "---\n\n"
+            "You have access to the '" + skill.name + "' skill (v" + skill.version + ").\n\n"
+            + skill.body + "\n\n"
+            "To run it on the user's request, execute exactly:\n\n"
+            "    agentskill run " + str(skill.path) + ' "$ARGUMENTS"\n\n'
+            "Declared permissions: " + perms + "\n"
+        ))
+    else:
+        print("error: unknown format " + args.format, file=sys.stderr)
+        return 2
+    print("Exported " + args.format + " wrapper -> " + str(target))
     return 0
 
 
@@ -145,10 +229,34 @@ def build_parser():
 
     s = sub.add_parser("install", help="install a skill from a path or GitHub user/repo")
     s.add_argument("source")
+    s.add_argument("--registry", help="registry directory used to resolve dependencies")
     s.set_defaults(func=_cmd_install)
 
     s = sub.add_parser("list", help="list installed skills")
+    s.add_argument("--json", action="store_true", help="machine-readable output")
     s.set_defaults(func=_cmd_list)
+
+    s = sub.add_parser("keygen", help="create or show the local signing key")
+    s.set_defaults(func=_cmd_keygen)
+
+    s = sub.add_parser("sign", help="sign a skill (writes SKILL.sig)")
+    s.add_argument("path")
+    s.set_defaults(func=_cmd_sign)
+
+    s = sub.add_parser("verify", help="verify a skill's signature and file integrity")
+    s.add_argument("path")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(func=_cmd_verify)
+
+    s = sub.add_parser("trust", help="show the transparent trust score of a skill")
+    s.add_argument("path")
+    s.set_defaults(func=_cmd_trust)
+
+    s = sub.add_parser("export", help="export a skill wrapper for another tool")
+    s.add_argument("path")
+    s.add_argument("--format", choices=["claude"], default="claude")
+    s.add_argument("-o", "--out", default=".")
+    s.set_defaults(func=_cmd_export)
 
     s = sub.add_parser("publish", help="publish a skill to a local registry")
     s.add_argument("path")
